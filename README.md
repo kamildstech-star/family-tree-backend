@@ -14,11 +14,12 @@ cp .env.example .env
 php artisan key:generate
 php artisan migrate
 php artisan family:admin
-bash scripts/build-frontend.sh ../family-tree-frontend
-php artisan serve
+php artisan serve --host=127.0.0.1 --port=8000
 ~~~
 
-If you have already cloned the repository, pull the new revision and rerun `composer install`; do not overwrite your existing `.env` or regenerate your existing key. On Windows, use `php -v` and `composer --version` to verify the CLI PHP version, and `php --ini` to find the active configuration. Run the setup block in Git Bash or use PowerShell's `Copy-Item .env.example .env` for a fresh setup and run the asset build in Git Bash. If an extension is missing, enable it in that PHP installation rather than bypassing Composer's platform checks.
+If you have already cloned the repository, pull the new revision and rerun `composer install`; do not overwrite your existing `.env` or regenerate your existing key. On Windows, use `php -v` and `composer --version` to verify the CLI PHP version, and `php --ini` to find the active configuration. Use PowerShell's `Copy-Item .env.example .env` in place of the copy command for a fresh setup. If an extension is missing, enable it in that PHP installation rather than bypassing Composer's platform checks.
+
+For local development, leave Laravel running. In a second terminal, from the [frontend checkout](https://github.com/kamildstech-star/family-tree-frontend#local-development-without-a-build), run `npm ci` once and then `npm run dev`. Open `http://127.0.0.1:8000/login`, not port 5173. Vite supplies the live Vue assets; no frontend build or frontend `.env` is required. For a release, follow the [asset build instructions](docs/integration.md#release-asset-build) instead.
 
 PHP 8.2 is supported here for local compatibility. See the [PHP security support dates](https://www.php.net/supported-versions.php) and use a security-supported runtime for any hosted installation.
 
