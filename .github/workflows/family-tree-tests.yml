@@ -31,7 +31,6 @@ jobs:
       APP_ENV: testing
       DB_CONNECTION: mysql
       DB_HOST: 127.0.0.1
-      DB_PORT: ${{ job.services.mysql.ports['3306'] }}
       DB_DATABASE: family_tree_test
       DB_USERNAME: family_tree_ci
       DB_PASSWORD: ephemeral-test-only
@@ -47,4 +46,7 @@ jobs:
           coverage: none
       - run: composer install --no-interaction --prefer-dist
       - run: cp .env.example .env && php artisan key:generate
-      - run: php artisan migrate --force && php artisan test
+      - name: Migrate and run the MySQL suite
+        env:
+          DB_PORT: ${{ job.services.mysql.ports[3306] }}
+        run: php artisan migrate --force && php artisan test
