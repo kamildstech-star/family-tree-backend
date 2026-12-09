@@ -18,3 +18,9 @@ This file records the evidence for each gate; a feature is not complete just bec
 | F-12 Release | Pinned pair of builds, actual MySQL verification, permissions, backup/restore and rollback handoff |
 
 Development uses synthetic data only. Application release, invitation delivery, live family data, and production hosting are separate decisions.
+
+## First verified release candidate
+
+- F-01 through F-08: implemented; the integrated browser flow covered login, canonical members, three generations, Featured Elders and Tree/Grid/List. Backend tests cover date precision, integrity and other relationship cases.
+- F-09 through F-11: implemented for the private local disk and application-managed accounts. Browser and feature tests cover private photo access and Viewer denials; role, archive and change history checks run against the disposable database.
+- F-12: local builds, MySQL suite and isolated schema plus photo-byte restoration passed. Hosting, outbound mail and actual production restore are not part of this verified development run. See [testing](testing.md) and [deployment](deployment.md).

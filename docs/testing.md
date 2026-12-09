@@ -28,3 +28,13 @@ A deterministic 2,000-person test dataset had one root, nine children, ninety se
 | Three descendant generations, capped | 150 | 11 | 84 KB | 88 ms |
 
 The second result reported truncation as expected. These measurements are from a small synthetic topology in an isolated Linux development environment. They do not measure real network latency, other graph shapes, external photo response time, or production capacity.
+
+## Verified integration checkpoint
+
+Frontend source: `2bbc96f7788ef7be0344bdcb4a886c3605d047c4`. Backend application source: `478b818fc8e6c0ea3cc8bbdfd7a39e823d1ee2de`; this documentation-only follow-up does not change the runtime.
+
+- Backend: six MySQL tests, 175 assertions. SQLite: five passed; the MySQL concurrency case was intentionally skipped.
+- Frontend: four tests, TypeScript and the production Vite build passed. Inertia Vue 3.11.0 and Family Chart 0.9.0 were used.
+- Additional integrated browser smoke: Photos, Users & Permissions, Activity Log and Family Settings loaded. A separate Viewer could read a profile and received HTTP 403 when opening administration or edit pages.
+- Separate built renderer fixture: multiple partners with independent children, one known parent, a repeated ancestor, safe rendering of markup-like names, and clean navigation back to the tree. A synthetic 100-person branch rendered 100 cards in approximately 104 ms in the local fixture (not a production latency result).
+- Confirmed version-one limits: no production deployment, external SMTP delivery, emailed account invitations, or S3 photo storage verified. Account creation is administered from the application. Separate staging, secret configuration and a hosted release rehearsal remain conditional on the selected environment.
