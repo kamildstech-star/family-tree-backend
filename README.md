@@ -17,7 +17,7 @@ php artisan family:admin
 php artisan serve --host=127.0.0.1 --port=8000
 ~~~
 
-If you have already cloned the repository, pull the new revision and rerun `composer install`; do not overwrite your existing `.env` or regenerate your existing key. On Windows, use `php -v` and `composer --version` to verify the CLI PHP version, and `php --ini` to find the active configuration. Use PowerShell's `Copy-Item .env.example .env` in place of the copy command for a fresh setup. If an extension is missing, enable it in that PHP installation rather than bypassing Composer's platform checks.
+If you have already cloned the repository, pull the new revision and rerun `composer install`; do not overwrite your existing `.env` or regenerate your existing key. Run `php artisan migrate` after pulling an update with new migrations. The relationship version update is additive and requires the matching frontend checkout; reopen any edit dialogs after updating. On Windows, use `php -v` and `composer --version` to verify the CLI PHP version, and `php --ini` to find the active configuration. Use PowerShell's `Copy-Item .env.example .env` in place of the copy command for a fresh setup. If an extension is missing, enable it in that PHP installation rather than bypassing Composer's platform checks.
 
 For local development, leave Laravel running. In a second terminal, from the [frontend checkout](https://github.com/kamildstech-star/family-tree-frontend#local-development-without-a-build), run `npm ci` once and then `npm run dev`. Open `http://127.0.0.1:8000/login`, not port 5173. Vite supplies the live Vue assets; no frontend build or frontend `.env` is required. For a release, follow the [asset build instructions](docs/integration.md#release-asset-build) instead.
 

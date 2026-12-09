@@ -47,7 +47,7 @@ final class MembersController extends Controller
             ->merge($partnerEdges->getCollection()->map($other))->all()));
         $rows = DB::table('persons')->whereIn('id', $ids)->get()->keyBy('id');
         $known = fn ($id) => People::card($rows[$id]);
-        $edgeSummary = fn ($edge, $id) => ['id' => $edge->id, 'role' => $edge->parent_role, 'lineageKind' => $edge->lineage_kind,
+        $edgeSummary = fn ($edge, $id) => ['id' => $edge->id, 'role' => $edge->parent_role, 'lineageKind' => $edge->lineage_kind, 'lockVersion' => (int) $edge->lock_version,
             'sourceNote' => ($origin->archived_at || $rows[$id]->archived_at) ? null : $edge->source_note, 'person' => $known($id)];
 
         return [
@@ -55,7 +55,7 @@ final class MembersController extends Controller
             'parents' => $parentEdges->map(fn ($edge) => $edgeSummary($edge, $edge->parent_id))->all(),
             'children' => $childEdges->getCollection()->map(fn ($edge) => $edgeSummary($edge, $edge->child_id))->all(),
             'partners' => $partnerEdges->getCollection()->map(fn ($edge) => [
-                'id' => $edge->id, 'status' => $edge->status, 'person' => $known($other($edge)),
+                'id' => $edge->id, 'status' => $edge->status, 'lockVersion' => (int) $edge->lock_version, 'person' => $known($other($edge)),
                 'notes' => ($origin->archived_at || $rows[$other($edge)]->archived_at) ? null : $edge->notes,
                 'startDate' => $edge->start_date ? json_decode($edge->start_date, true) : null,
                 'endDate' => $edge->end_date ? json_decode($edge->end_date, true) : null,

@@ -45,3 +45,9 @@ Frontend source: `2bbc96f7788ef7be0344bdcb4a886c3605d047c4`. Backend application
 - Fresh MySQL 8.4.8 migrations and all six tests passed (175 assertions), including concurrent graph writes. SQLite independently passed five tests (164 assertions) and skipped the MySQL-only case.
 - The unchanged Vue frontend passed its four tests, type check and production build. Chromium passed the login, relationship, private photo, featured elder, tree and mobile flows, including Viewer denials. A separate restore matched test records and private photo bytes.
 - The workflow also runs locked installation and the SQLite tests on a Windows PHP 8.2 runner. An individual XAMPP installation still needs its required PHP extensions and its database configuration checked locally.
+
+## Relationship edits and pilot UI
+
+The relationship migration adds a version to existing parent and partner links without altering their contents. The backend suite checks stale edits and unlinks against active users and verifies that conflicts leave the current data and audit trail intact.
+
+The companion frontend's `npm run test:browser` starts the application in Vite dev mode with isolated fictional data. It checks two-tab edits, a 41-child profile, branch selection after a scope change, and the 768 px login / 390 px Members layouts. It does not need a production build. See the frontend README for setup.

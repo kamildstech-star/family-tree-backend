@@ -32,6 +32,21 @@ final class Graph
         throw ValidationException::withMessages([$field => $message]);
     }
 
+    /** Call from inside the serialized graph mutation, never from preflight validation. */
+    public static function versionedLinkLocked(string $table, string $id, int $expectedVersion, ?Closure $authorize = null): object
+    {
+        $link = DB::table($table)->where('id', $id)->lockForUpdate()->first();
+        abort_unless($link, 404);
+        $authorize?->__invoke($link);
+        if ((int) $link->lock_version !== $expectedVersion) {
+            throw ValidationException::withMessages([
+                'lock_version' => 'This relationship changed. Reload the profile and review the current relationship before saving or removing it.',
+            ])->status(409);
+        }
+
+        return $link;
+    }
+
     private static function person(string $id): object
     {
         $person = DB::table('persons')->where('id', $id)->first();
@@ -73,13 +88,29 @@ final class Graph
         return false;
     }
 
-    public static function parentLocked(string $parent, string $child, string $role, int $actor, ?string $replace = null, string $kind = 'unspecified', ?string $note = null): string
+    public static function parentLocked(string $parent, string $child, string $role, int $actor, string $kind = 'unspecified', ?string $note = null): string
+    {
+        return self::writeParentLocked($parent, $child, $role, $actor, $kind, $note);
+    }
+
+    public static function replaceParentLocked(string $id, int $expectedVersion, string $parent, ?string $child, string $role, int $actor, string $kind = 'unspecified', ?string $note = null): string
+    {
+        $existing = self::versionedLinkLocked('parent_child_relationships', $id, $expectedVersion);
+        if ($child !== null && $child !== $existing->child_id) {
+            self::fail('The child of an existing parent link cannot be changed.');
+        }
+
+        return self::writeParentLocked($parent, $existing->child_id, $role, $actor, $kind, $note, $existing);
+    }
+
+    private static function writeParentLocked(string $parent, string $child, string $role, int $actor, string $kind, ?string $note, ?object $existing = null): string
     {
         if ($parent === $child) {
             self::fail('A member cannot be their own parent.');
         }
         self::person($parent);
         self::person($child);
+        $replace = $existing?->id;
         $links = DB::table('parent_child_relationships')->where('child_id', $child)
             ->when($replace, fn ($q) => $q->where('id', '<>', $replace))->get();
         if ($links->contains('parent_id', $parent)) {
@@ -93,12 +124,14 @@ final class Graph
         }
         $values = ['parent_id' => $parent, 'child_id' => $child, 'parent_role' => $role, 'lineage_kind' => $kind, 'source_note' => $note, 'updated_by' => $actor, 'updated_at' => now()];
         $id = $replace ?? (string) Str::ulid();
-        if ($replace) {
-            DB::table('parent_child_relationships')->where('id', $id)->update($values);
+        if ($existing) {
+            DB::table('parent_child_relationships')->where('id', $id)->update([
+                ...$values, 'lock_version' => (int) $existing->lock_version + 1,
+            ]);
         } else {
             DB::table('parent_child_relationships')->insert([...$values, 'id' => $id, 'created_by' => $actor, 'created_at' => now()]);
         }
-        Audit::write($actor, $replace ? 'parent.replaced' : 'parent.linked', 'parent', $id, [$parent, $child], ['role' => $role, 'kind' => $kind]);
+        Audit::write($actor, $existing ? 'parent.replaced' : 'parent.linked', 'parent', $id, [$parent, $child], ['role' => $role, 'kind' => $kind]);
 
         return $id;
     }
