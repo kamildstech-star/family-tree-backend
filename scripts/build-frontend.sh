@@ -10,7 +10,7 @@ fi
 stage=$(mktemp -d "${TMPDIR:-/tmp}/family-tree-assets.XXXXXX")
 manifest_tmp=""
 trap 'rm -rf -- "$stage"; if [[ -n "$manifest_tmp" ]]; then rm -f -- "$manifest_tmp"; fi' EXIT
-(cd "$frontend"; npm ci; FT_BUILD_DIR="$stage" npm run build)
+(cd "$frontend"; npm ci --include=dev; FT_BUILD_DIR="$stage" npm run build)
 node --input-type=module - "$stage/manifest.json" <<'JS'
 import fs from 'node:fs';
 const manifest = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
