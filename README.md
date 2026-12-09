@@ -4,10 +4,11 @@ Private family directory and genealogy administration for one extended family. T
 
 ## Run locally
 
-Install PHP 8.4+, Composer, MySQL 8.4, and the Node/npm versions in the [frontend repository](https://github.com/kamildstech-star/family-tree-frontend). PHP needs PDO MySQL, GD with JPEG/PNG/WebP support, EXIF, Fileinfo, Mbstring, and standard Laravel extensions. Create a dedicated local MySQL database and database user. Then, from this checkout, run:
+The backend uses Laravel 12 and supports PHP 8.2. Install PHP 8.2 (use the latest patch in that series for local development), Composer, MySQL 8.4, and the Node/npm versions in the [frontend repository](https://github.com/kamildstech-star/family-tree-frontend). PHP needs PDO MySQL, GD with JPEG/PNG/WebP support, EXIF, Fileinfo, Mbstring, and standard Laravel extensions. Create a dedicated local MySQL database and database user. Then, from this checkout, run:
 
 ~~~bash
 composer install
+composer check-platform-reqs
 cp .env.example .env
 # Edit the local .env with the dedicated MySQL database, user and password.
 php artisan key:generate
@@ -16,6 +17,10 @@ php artisan family:admin
 bash scripts/build-frontend.sh ../family-tree-frontend
 php artisan serve
 ~~~
+
+If you have already cloned the repository, pull the new revision and rerun `composer install`; do not overwrite your existing `.env` or regenerate your existing key. On Windows, use `php -v` and `composer --version` to verify the CLI PHP version, and `php --ini` to find the active configuration. Run the setup block in Git Bash or use PowerShell's `Copy-Item .env.example .env` for a fresh setup and run the asset build in Git Bash. If an extension is missing, enable it in that PHP installation rather than bypassing Composer's platform checks.
+
+PHP 8.2 is supported here for local compatibility. See the [PHP security support dates](https://www.php.net/supported-versions.php) and use a security-supported runtime for any hosted installation.
 
 Open the Laravel URL and sign in using the account you created. There is no public registration or built-in password. The first-admin command does not replace an existing account. Do not run key generation on an upgrade or on a restored deployment that already has its own key.
 

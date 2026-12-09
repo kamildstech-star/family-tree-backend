@@ -1,6 +1,6 @@
 # Development verification
 
-These results are from a disposable development database and fictional profiles, not from a hosted deployment or real family data.
+These results are from a disposable development database and fictional profiles, not from a hosted deployment or real family data. The table and original checkpoint below describe the first app build, before the PHP 8.2 compatibility change.
 
 | Check | Evidence |
 | --- | --- |
@@ -38,3 +38,10 @@ Frontend source: `2bbc96f7788ef7be0344bdcb4a886c3605d047c4`. Backend application
 - Additional integrated browser smoke: Photos, Users & Permissions, Activity Log and Family Settings loaded. A separate Viewer could read a profile and received HTTP 403 when opening administration or edit pages.
 - Separate built renderer fixture: multiple partners with independent children, one known parent, a repeated ancestor, safe rendering of markup-like names, and clean navigation back to the tree. A synthetic 100-person branch rendered 100 cards in approximately 104 ms in the local fixture (not a production latency result).
 - Confirmed version-one limits: no production deployment, external SMTP delivery, emailed account invitations, or S3 photo storage verified. Account creation is administered from the application. Separate staging, secret configuration and a hosted release rehearsal remain conditional on the selected environment.
+
+## PHP 8.2 compatibility checkpoint
+
+- Installed the committed Composer dependency set on PHP 8.2.32 with Laravel 12.76.0, Inertia Laravel 3.8.0 and PHPUnit 11.5.58. The lock resolves against PHP 8.2.0 and no locked package excludes PHP 8.2.12. Actual platform checks passed; no requirements were ignored.
+- Fresh MySQL 8.4.8 migrations and all six tests passed (175 assertions), including concurrent graph writes. SQLite independently passed five tests (164 assertions) and skipped the MySQL-only case.
+- The unchanged Vue frontend passed its four tests, type check and production build. Chromium passed the login, relationship, private photo, featured elder, tree and mobile flows, including Viewer denials. A separate restore matched test records and private photo bytes.
+- The workflow also runs locked installation and the SQLite tests on a Windows PHP 8.2 runner. An individual XAMPP installation still needs its required PHP extensions and its database configuration checked locally.
